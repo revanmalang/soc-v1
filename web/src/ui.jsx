@@ -14,13 +14,18 @@ export function Severity({ value }) {
 
 export const when = (v) => (v ? `${new Date(v).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' })} WIB` : '-');
 
-export function useData(path) {
+export function useData(path, every = 0) {
   const [state, setState] = useState({ data: undefined, error: '', loading: true });
-  const reload = useCallback(() => {
-    setState((s) => ({ ...s, error: '', loading: true }));
-    api(path).then((data) => setState({ data, error: '', loading: false }), (e) => setState({ data: undefined, error: e.message, loading: false }));
+  const reload = useCallback((quiet) => {
+    if (quiet !== true) setState((s) => ({ ...s, error: '', loading: true }));
+    api(path).then((data) => setState({ data, error: '', loading: false }), (e) => { if (quiet !== true) setState({ data: undefined, error: e.message, loading: false }); });
   }, [path]);
-  useEffect(reload, [reload]);
+  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    if (!every) return undefined;
+    const id = setInterval(() => { if (!document.hidden) reload(true); }, every * 1000);
+    return () => clearInterval(id);
+  }, [every, reload]);
   return { ...state, reload };
 }
 

@@ -9,7 +9,7 @@ export default function Logs() {
   const [filter, setFilter] = useState(EMPTY);
   const [page, setPage] = useState(1);
   const query = new URLSearchParams({ ...Object.fromEntries(Object.entries(filter).filter(([, v]) => v)), page }).toString();
-  const logs = useData(`/logs?${query}`);
+  const logs = useData(`/logs?${query}`, 10);
   const set = (k) => (e) => setDraft({ ...draft, [k]: e.target.value });
   const pages = Math.max(1, Math.ceil((logs.data?.total || 0) / 50));
 

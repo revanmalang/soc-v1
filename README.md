@@ -24,6 +24,13 @@ npm run dev
 Buka http://localhost:5173. Jika ADMIN_PASSWORD / ANALYST_PASSWORD kosong, password acak dicetak sekali di terminal.
 Uji otomatis: `npm test`.
 
+## Deploy ke Vercel
+1. Push ke GitHub (repo privat), lalu Import di Vercel.
+2. Storage > tambah Neon Postgres (mengisi DATABASE_URL).
+3. Environment Variables: JWT_SECRET (`openssl rand -base64 48`), ADMIN_PASSWORD, ANALYST_PASSWORD (min. 12 karakter); opsional ABUSEIPDB_API_KEY, VIRUSTOTAL_API_KEY, BLOCKLIST_IPS.
+4. Deploy (atau Redeploy setelah variabel diisi). Aktifkan Deployment Protection bila tersedia.
+
+Catatan: log perusahaan bisa berisi data sensitif. Untuk uji di Vercel, pakai file dummy sampai ada persetujuan internal.
 
 ## Hak akses
 | Aksi | Analyst | Admin |
@@ -51,3 +58,10 @@ Deteksi berbasis aturan: bisa ada false positive/negative. Satu tiket per IP per
 
 ## Mode publik
 Buka situs tanpa login, pilih file log (maks. 20 MB). Format: web server (Nginx, Apache, IIS), MikroTik, FortiGate, pfSense, syslog, CSV, JSON. Waktu syslog tanpa zona dianggap WIB. GeoIP butuh `IPINFO_TOKEN`.
+
+## Realtime (log langsung)
+1. Isi `INGEST_TOKEN` (minimal 24 karakter acak) di Vercel, lalu Redeploy.
+2. Dari server yang menghasilkan log: `node scripts/ship.js /var/log/nginx/access.log https://situs-anda.vercel.app TOKEN 5`
+   atau kirim manual: `curl -X POST https://situs-anda.vercel.app/api/ingest -H "x-ingest-token: TOKEN" -H "content-type: application/json" -d '{"filename":"live.log","content":"baris log..."}'`
+3. Dasbor tim, Log, dan Tiket diperbarui otomatis tiap 10 detik. Halaman publik menampilkan angka ringkas (tanpa IP atau isi log).
+Catatan: ini near-realtime (polling 10 detik), bukan WebSocket. Tiap kiriman disimpan sebagai satu entri riwayat unggahan.

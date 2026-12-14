@@ -37,8 +37,8 @@ function Trend({ rows }) {
 }
 
 export default function Dashboard({ user }) {
-  const summary = useData('/summary');
-  const uploads = useData('/uploads');
+  const summary = useData('/summary', 10);
+  const uploads = useData('/uploads', 10);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [confirm, setConfirm] = useState(null);
@@ -71,7 +71,8 @@ export default function Dashboard({ user }) {
   const [critical, ...rest] = summary.data?.counts || [];
   return (
     <>
-      <h1 className="mb-4 text-xl font-semibold">Ringkasan insiden</h1>
+      <h1 className="text-xl font-semibold">Ringkasan insiden</h1>
+      <p className="mb-4 text-sm text-muted">Diperbarui otomatis tiap 10 detik. Log langsung masuk lewat /api/ingest.</p>
       <State {...summary} retry={summary.reload}>
         {critical && (
           <dl className="mb-6 grid grid-cols-3 gap-3 lg:grid-cols-5">

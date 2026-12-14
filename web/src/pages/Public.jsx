@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Severity } from '../ui.jsx';
+import { Severity, useData, when } from '../ui.jsx';
 import { MORE, EN, CAT, BSSN, Extra, Exports, save } from '../extra.jsx';
 import { listRuns, saveRun, clearRuns } from '../history.js';
 import { lang as stored, keepLang } from '../i18n.js';
@@ -19,6 +19,18 @@ Object.assign(INFO, MORE);
 const ZONES = { WIB: 'Asia/Jakarta', WITA: 'Asia/Makassar', WIT: 'Asia/Jayapura' };
 const PDP = 'UU 27/2022 (PDP): Pasal 39 mewajibkan pencegahan akses tidak sah. Jika data pribadi bocor, Pasal 46 mewajibkan pemberitahuan tertulis paling lambat 3 x 24 jam kepada subjek data dan lembaga.';
 const publicIp = (ip) => /^((\d{1,3}\.){3}\d{1,3}|[0-9a-f]*:[0-9a-f:]+)$/i.test(ip) && !/^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1|f[cd]|fe80)/i.test(ip);
+
+function Live({ t }) {
+  const live = useData('/public/status', 10);
+  if (!live.data) return null;
+  return (
+    <section aria-label={t('Status langsung', 'Live status')} className="panel space-y-2 p-3 text-sm">
+      <h2 className="font-semibold">{t('Status langsung (diperbarui tiap 10 detik)', 'Live status (updates every 10 seconds)')}</h2>
+      <ul className="flex flex-wrap gap-4">{live.data.counts.map((c) => <li key={c.severity}><Severity value={c.severity} />: {c.active}</li>)}</ul>
+      <p className="text-muted">{t('Log terakhir masuk', 'Last log received')}: {live.data.lastAt ? when(live.data.lastAt) : '-'}. {t('Hanya angka ringkas, tanpa IP atau isi log.', 'Totals only, no IPs or log content.')}</p>
+    </section>
+  );
+}
 
 export default function Public() {
   const [result, setResult] = useState(null);
@@ -63,6 +75,7 @@ export default function Public() {
         <button className="btn ml-auto" onClick={() => { keepLang(t('en', 'id')); setLang(t('en', 'id')); }}>{t('English', 'Indonesia')}</button>
         <a className="btn" href="#masuk">{t('Masuk tim SOC', 'SOC team login')}</a>
       </header>
+      <Live t={t} />
       <p className="text-sm text-muted">{t('File diproses di browser Anda dan tidak diunggah.', 'Your file is processed in this browser and never uploaded.')}</p>
       <label className="block text-sm">File log (.log, .csv, .json)<input type="file" className="field mt-1 py-2" accept=".log,.csv,.json" onChange={(e) => analyze(e.target.files[0])} /></label>
       {runs.length > 0 && <details className="panel p-3 text-sm">

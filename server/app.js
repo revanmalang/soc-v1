@@ -50,6 +50,34 @@ app.use('/api', wrap(async (req, res, next) => {
   next();
 }));
 
+
+const ingestLimit = rateLimit({ windowMs: 60e3, limit: 120, standardHeaders: true, legacyHeaders: false, message: { error: 'Terlalu banyak kiriman. Coba lagi sebentar.' } });
+app.post('/api/ingest', ingestLimit, wrap(async (req, res) => {
+  const token = process.env.INGEST_TOKEN || '';
+  if (token.length < 24) return fail(res, 503, 'INGEST_TOKEN belum diatur (minimal 24 karakter)');
+  const sent = Buffer.from(String(req.get('x-ingest-token') || ''));
+  const want = Buffer.from(token);
+  if (sent.length !== want.length || !crypto.timingSafeEqual(sent, want)) return fail(res, 401, 'Token tidak valid');
+  const { filename = 'live.log', content } = req.body || {};
+  if (typeof filename !== 'string' || typeof content !== 'string' || !/\.(log|csv|json)$/i.test(filename)) return fail(res, 400, 'Kirim filename (.log/.csv/.json) dan content');
+  const { events, skipped } = parseLog(filename, content);
+  if (!events.length) return fail(res, 422, 'Tidak ada baris yang bisa dibaca');
+  if (events.length > MAX_LINES) return fail(res, 413, `Maksimal ${MAX_LINES} baris per kiriman`);
+  const sha256 = crypto.createHash('sha256').update(`${Date.now()}|${crypto.randomBytes(8).toString('hex')}|${content}`).digest('hex');
+  req.user = { username: 'ingest' };
+  await store(req, res, { filename, sha256, lines: events.length, skipped }, events, detect(events, blocklist(), await allRules(req.q)));
+}));
+
+app.get('/api/public/status', rateLimit({ windowMs: 60e3, limit: 30, standardHeaders: true, legacyHeaders: false }), wrap(async (req, res) => {
+  const counts = await req.q("SELECT severity, (count(*) FILTER (WHERE status <> 'Resolved'))::int AS active FROM incidents GROUP BY severity");
+  const last = await req.q('SELECT max(at) AS at, count(*)::int AS uploads FROM uploads');
+  res.json({
+    counts: SEVERITIES.map((s) => ({ severity: s, active: counts.rows.find((r) => r.severity === s)?.active || 0 })),
+    lastAt: last.rows[0].at,
+    uploads: last.rows[0].uploads,
+  });
+}));
+
 app.post('/api/login', wrap(async (req, res) => {
   const { username, password } = req.body || {};
   if (typeof username !== 'string' || typeof password !== 'string' || !username || username.length > 40 || password.length > 72) {

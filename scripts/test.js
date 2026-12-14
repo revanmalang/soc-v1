@@ -7,6 +7,7 @@ process.env.PGLITE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'soc-'));
 process.env.JWT_SECRET = 'x'.repeat(48);
 process.env.ADMIN_PASSWORD = 'admin-password-123';
 process.env.ANALYST_PASSWORD = 'analyst-password-123';
+process.env.INGEST_TOKEN = 'token-ingest-uji-24-karakter-lebih';
 
 const { parseLog } = await import('../server/parser.js');
 const { detect } = await import('../server/detector.js');
@@ -51,6 +52,11 @@ try {
   assert.equal((await call(`/incidents/${inc[0].id}/notes`)).data.length, 2);
   assert.equal((await call('/rules', 'POST', { name: 'Uji', pattern: 'abc', severity: 'Low' })).status, 201);
   assert.equal((await call('/public/geo', 'POST', { ips: [] })).status, 200);
+  const hit = (token) => fetch(base + '/ingest', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ingest-token': token }, body: JSON.stringify({ filename: 'live.log', content: read('access.log') }) });
+  assert.equal((await hit('salah')).status, 401);
+  assert.equal((await hit('token-ingest-uji-24-karakter-lebih')).status, 201);
+  const st = await (await fetch(base + '/public/status')).json();
+  assert.ok(st.counts.length === 4 && !JSON.stringify(st).includes('203.0.113'));
   console.log('Semua uji lulus');
 } finally { server.close(); }
 process.exit(0);

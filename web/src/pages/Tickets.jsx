@@ -62,7 +62,7 @@ function Detail({ item, onClose, onSaved }) {
 
 export default function Tickets() {
   const [status, setStatus] = useState('');
-  const list = useData(`/incidents${status ? `?status=${status}` : ''}`);
+  const list = useData(`/incidents${status ? `?status=${status}` : ''}`, 10);
   const [open, setOpen] = useState(null);
 
   return (
