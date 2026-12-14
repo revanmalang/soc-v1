@@ -24,11 +24,6 @@ npm run dev
 Buka http://localhost:5173. Jika ADMIN_PASSWORD / ANALYST_PASSWORD kosong, password acak dicetak sekali di terminal.
 Uji otomatis: `npm test`.
 
-## Deploy ke Vercel
-1. Push ke GitHub (repo privat), lalu Import di Vercel.
-2. Storage > tambah Neon Postgres (mengisi DATABASE_URL).
-3. Environment Variables: JWT_SECRET (`openssl rand -base64 48`), ADMIN_PASSWORD, ANALYST_PASSWORD (min. 12 karakter); opsional ABUSEIPDB_API_KEY, VIRUSTOTAL_API_KEY, BLOCKLIST_IPS.
-4. Deploy (atau Redeploy setelah variabel diisi). Aktifkan Deployment Protection bila tersedia.
 
 Catatan: log perusahaan bisa berisi data sensitif. Untuk uji di Vercel, pakai file dummy sampai ada persetujuan internal.
 
