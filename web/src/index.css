@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-canvas font-sans text-ink antialiased; }
+  a[href], button:not(:disabled), summary, select, label[for], input[type='file'], input[type='file']::file-selector-button { cursor: pointer; }
+  button:disabled, input:disabled { cursor: not-allowed; opacity: 0.6; }
+  :focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.7); }
+}
+@layer components {
+  .panel { @apply rounded-md border border-line bg-panel; }
+  .field { @apply min-h-11 w-full rounded-md border border-line bg-canvas px-3 text-ink; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-line bg-panel px-4 text-sm hover:bg-line active:bg-line; }
+  .btn-main { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent px-4 text-sm font-semibold text-canvas hover:brightness-110 active:brightness-90; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media print {
+  body { background: #fff; color: #000; }
+  .panel { background: #fff; border-color: #888; }
+  .text-muted { color: #333; }
+  .btn, .btn-main, select, input[type='file'], label[for] { display: none; }
+}

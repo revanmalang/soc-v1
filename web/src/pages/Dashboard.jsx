@@ -100,7 +100,7 @@ export default function Dashboard({ user }) {
       <div className="panel p-4">
         <label htmlFor="logfile" className="mb-2 flex items-center gap-2 text-sm"><Upload size={16} aria-hidden="true" />File .log, .csv, .json maks. 20 MB. Di atas 2 MB hanya baris mencurigakan yang disimpan.</label>
         <input ref={input} id="logfile" type="file" accept=".log,.csv,.json" disabled={busy} onChange={upload}
-          className="block min-h-11 w-full text-sm file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-md file:border-0 file:bg-accent file:px-4 file:font-semibold file:text-base hover:file:brightness-110" />
+          className="block min-h-11 w-full text-sm file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-md file:border-0 file:bg-accent file:px-4 file:font-semibold file:text-canvas hover:file:brightness-110" />
         <p role="status" className="mt-2 text-sm">{busy ? 'Menganalisis file...' : message}</p>
       </div>
 
